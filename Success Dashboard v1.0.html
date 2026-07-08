@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>এইচএসসি ও ক্যারিয়ার ব্যালেন্স রুটিন</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Hind Siliguri', sans-serif;
+            background-color: #fdfaf7;
+            color: #2d3436;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 350px;
+        }
+        .active-tab {
+            border-bottom: 3px solid #d97706;
+            color: #d97706;
+        }
+        .current-task {
+            border-left: 6px solid #d97706;
+            background: #fffbeb;
+        }
+        @media (max-width: 768px) {
+            .chart-container { height: 250px; }
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-12">
+
+<!-- Chosen Palette: Tranquil Earth (Cream, Slate, Muted Amber) -->
+<!-- Application Structure Plan: 
+     একটি ড্যাশবোর্ড ভিত্তিক ডিজাইন যেখানে তিনটি প্রধান ট্যাব থাকবে: 
+     1. 'আজকের রুটিন' (Daily Timeline with Live Highlighting): ব্যবহারকারী যেন দ্রুত বুঝতে পারে এখন তাকে কী করতে হবে।
+     2. 'সাপ্তাহিক পড়ার পরিকল্পনা' (Weekly Subject Rotation): ১৩টি পত্রকে বৈজ্ঞানিকভাবে ৭ দিনে ভাগ করা হয়েছে।
+     3. 'গাইডলাইন ও গোল্ডেন রুলস' (Strategic Insights): ইউটিউব ও পড়াশোনা সামলানোর টিপস।
+     এই কাঠামোটি ব্যবহার করা হয়েছে কারণ ১৩টি সাবজেক্ট এবং ৩টি আলাদা স্কিল একসাথে ট্র্যাক করা সাধারণ তালিকায় কঠিন, তাই ট্যাব সিস্টেম নেভিগেশন সহজ করে।
+-->
+<!-- Visualization & Content Choices: 
+     1. Pie Chart (Chart.js): সারাদিনের সময়ের বণ্টন (পড়া vs কাজ vs ঘুম) দেখানোর জন্য। এটি ব্যবহারকারীকে তার লাইফ ব্যালেন্সের ভিজ্যুয়াল প্রুফ দেয়।
+     2. Interactive Timeline List: প্রতিটি স্লটে ক্লিক করলে বিস্তারিত দেখা যাবে। বর্তমান সময়ের সাথে তাল মিলিয়ে এলিমেন্ট হাইলাইট করার জন্য JS ব্যবহার করা হয়েছে।
+     3. Grid Layout: সাপ্তাহিক রুটিন দেখানোর জন্য।
+     CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. 
+-->
+
+    <nav class="sticky top-0 z-50 bg-white shadow-sm px-4 py-3 mb-6">
+        <div class="max-w-5xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+            <h1 class="text-xl font-bold text-amber-800">ব্যালেন্সড সাকসেস ড্যাশবোর্ড</h1>
+            <div class="flex gap-6 text-sm font-semibold">
+                <button onclick="switchTab('daily')" id="tab-daily" class="tab-btn active-tab pb-1">দৈনিক রুটিন</button>
+                <button onclick="switchTab('weekly')" id="tab-weekly" class="tab-btn pb-1">সাপ্তাহিক পড়ার পরিকল্পনা</button>
+                <button onclick="switchTab('rules')" id="tab-rules" class="tab-btn pb-1">গোল্ডেন রুলস</button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-5xl mx-auto px-4">
+        
+        <!-- Dashboard Header / Analytics -->
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+            <div class="glass-card p-6 rounded-2xl shadow-sm">
+                <h2 class="text-lg font-bold mb-4 flex items-center gap-2">
+                    📊 সময় বণ্টন বিশ্লেষণ
+                </h2>
+                <div class="chart-container">
+                    <canvas id="timeChart"></canvas>
+                </div>
+            </div>
+            <div class="glass-card p-6 rounded-2xl shadow-sm flex flex-col justify-center">
+                <h2 class="text-lg font-bold mb-2">স্বাগতম! 🎓</h2>
+                <p class="text-gray-600 mb-4 text-sm leading-relaxed">
+                    এই রুটিনটি আপনার এইচএসসি পরীক্ষার ১৩টি পত্র এবং আপনার ইউটিউব ক্যারিয়ারকে সমান গুরুত্ব দিয়ে ডিজাইন করা হয়েছে। প্রতিদিন গড়ে ৮ ঘণ্টা পড়াশোনা, ২ ঘণ্টা ভিডিও কন্টেন্ট এবং ৩ ঘণ্টা নতুন দক্ষতা (ড্রাইভিং ও ভাষা) অর্জনের সুযোগ রাখা হয়েছে।
+                </p>
+                <div id="clock-box" class="p-4 bg-amber-50 rounded-xl border border-amber-100">
+                    <p class="text-xs text-amber-700 uppercase tracking-widest font-bold">এখন আপনার যা করা উচিত:</p>
+                    <p id="current-task-name" class="text-xl font-bold text-amber-900">রুটিন লোড হচ্ছে...</p>
+                    <p id="current-time-display" class="text-sm text-amber-600 mt-1 font-medium"></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tab 1: Daily Routine -->
+        <section id="content-daily" class="tab-content space-y-4">
+            <h3 class="text-xl font-bold text-gray-800 px-2">🕒 দৈনিক সময়সূচী (Daily Timeline)</h3>
+            <div id="timeline-container" class="space-y-3">
+                <!-- JS will populate this -->
+            </div>
+        </section>
+
+        <!-- Tab 2: Weekly Plan -->
+        <section id="content-weekly" class="tab-content hidden space-y-6">
+            <h3 class="text-xl font-bold text-gray-800 px-2 text-center">📚 বিষয়ভিত্তিক সাপ্তাহিক পরিকল্পনা</h3>
+            <p class="text-sm text-center text-gray-500 italic mb-4">১৩টি পত্রকে সহজে আয়ত্তে আনতে ৩টি সেশনে ভাগ করা হয়েছে</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Morning Session -->
+                <div class="bg-white p-5 rounded-xl border border-blue-100 shadow-sm">
+                    <div class="text-blue-600 font-bold mb-3 border-b pb-2">🌅 সকালের সেশন (০৭:৩০ - ১০:৩০)</div>
+                    <ul class="space-y-3 text-sm">
+                        <li class="flex justify-between"><span>শনি, সোম, বুধ:</span> <span class="font-semibold">ইংরেজি ১ম ও ২য়</span></li>
+                        <li class="flex justify-between"><span>রবি, মঙ্গল, বৃহস্পতি:</span> <span class="font-semibold">আইসিটি (ICT)</span></li>
+                        <li class="bg-blue-50 p-2 rounded text-blue-800 font-medium text-xs">শুক্রবার: পূর্ণ রিভিশন ও টেস্ট পেপার</li>
+                    </ul>
+                </div>
+
+                <!-- Midday Session -->
+                <div class="bg-white p-5 rounded-xl border border-green-100 shadow-sm">
+                    <div class="text-green-600 font-bold mb-3 border-b pb-2">☀️ দুপুরের সেশন (১১:০০ - ১২:৩০)</div>
+                    <ul class="space-y-3 text-sm">
+                        <li class="flex justify-between"><span>শনি, সোম, বুধ:</span> <span class="font-semibold">পৌরনীতি ও সুশাসন</span></li>
+                        <li class="flex justify-between"><span>রবি, মঙ্গল, বৃহস্পতি:</span> <span class="font-semibold">সমাজকর্ম</span></li>
+                        <li class="bg-green-50 p-2 rounded text-green-800 font-medium text-xs">শুক্রবার: সৃজনশীল লেখা প্র্যাকটিস</li>
+                    </ul>
+                </div>
+
+                <!-- Night Session -->
+                <div class="bg-white p-5 rounded-xl border border-indigo-100 shadow-sm">
+                    <div class="text-indigo-600 font-bold mb-3 border-b pb-2">🌙 রাতের সেশন (০৮:৩০ - ১১:০০)</div>
+                    <ul class="space-y-3 text-sm">
+                        <li class="flex justify-between"><span>শনি, সোম:</span> <span class="font-semibold">ইসলামের ইতিহাস</span></li>
+                        <li class="flex justify-between"><span>রবি, মঙ্গল:</span> <span class="font-semibold">বাংলা ১ম ও ২য়</span></li>
+                        <li class="flex justify-between"><span>বুধ, বৃহস্পতি:</span> <span class="font-semibold">ইসলাম শিক্ষা</span></li>
+                        <li class="bg-indigo-50 p-2 rounded text-indigo-800 font-medium text-xs">শুক্রবার: সারা সপ্তাহের পড়ার সারাংশ</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tab 3: Rules -->
+        <section id="content-rules" class="tab-content hidden">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="glass-card p-6 rounded-2xl border-l-4 border-amber-500">
+                    <h4 class="font-bold text-amber-800 mb-3">🎥 ইউটিউব ও স্টাডি হ্যাকস</h4>
+                    <ul class="list-disc list-inside text-sm space-y-2 text-gray-700">
+                        <li>ইউটিউব এর জন্য দুপুর ১:৩০ থেকে ৩:৩০ সময়টি ফিক্সড রাখুন।</li>
+                        <li>পড়াশোনার সময় ফোন অন্য রুমে রাখুন (No Exceptions)।</li>
+                        <li>সপ্তাহে সর্বোচ্চ ২ দিন বড় ভিডিও শুটিং এর জন্য বেছে নিন।</li>
+                        <li>জাপানিজ ল্যাঙ্গুয়েজ ক্লাসের নোটগুলো রাতেই ১৫ মিনিট দেখুন।</li>
+                    </ul>
+                </div>
+                <div class="glass-card p-6 rounded-2xl border-l-4 border-blue-500">
+                    <h4 class="font-bold text-blue-800 mb-3">🚗 স্কিল ও মাইন্ডসেট</h4>
+                    <ul class="list-disc list-inside text-sm space-y-2 text-gray-700">
+                        <li>ড্রাইভিং ক্লাসের সময় সম্পূর্ণ ফোকাস রাস্তায় দিন, এটি একটি লাইফ স্কিল।</li>
+                        <li>নিদ্রা অত্যন্ত জরুরি (৭ ঘণ্টা)। ঘুম কমলে ক্রিয়েটিভিটি কমে যাবে।</li>
+                        <li>প্রতিটি সেশনের পর ৫ মিনিটের স্ট্রেচিং বা পানি পান করুন।</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        const scheduleData = [
+            { start: "06:30", end: "07:30", task: "ঘুম থেকে ওঠা, প্রার্থনা ও নাশতা", type: "Rest", color: "bg-orange-50", icon: "🌅" },
+            { start: "07:30", end: "10:30", task: "পড়াশোনা (সেশন ১): কঠিন বিষয়", type: "Study", color: "bg-blue-50", icon: "🧠" },
+            { start: "10:30", end: "11:00", task: "হালকা বিরতি ও রিচার্জ", type: "Rest", color: "bg-gray-50", icon: "☕" },
+            { start: "11:00", end: "12:30", task: "পড়াশোনা (সেশন ২): সহজ বিষয়", type: "Study", color: "bg-blue-50", icon: "📚" },
+            { start: "12:30", end: "13:30", task: "গোসল, নামাজ ও দুপুরের খাবার", type: "Rest", color: "bg-green-50", icon: "🧼" },
+            { start: "13:30", end: "15:30", task: "ইউটিউব (স্ক্রিপ্টিং/এডিটিং)", type: "Work", color: "bg-red-50", icon: "🎥" },
+            { start: "15:30", end: "16:00", task: "ড্রাইভিং ক্লাসের প্রস্তুতি ও যাতায়াত", type: "Skill", color: "bg-yellow-50", icon: "🚗" },
+            { start: "16:00", end: "17:00", task: "কার ড্রাইভিং প্র্যাকটিস", type: "Skill", color: "bg-yellow-100", icon: "🚙" },
+            { start: "17:00", end: "18:00", task: "বাসায় ফেরা ও বিশ্রাম", type: "Rest", color: "bg-gray-50", icon: "🍹" },
+            { start: "18:00", end: "20:00", task: "জাপানিজ ল্যাঙ্গুয়েজ ক্লাস", type: "Skill", color: "bg-purple-50", icon: "🇯🇵" },
+            { start: "20:00", end: "20:30", task: "মাগরিব/এশার নামাজ ও বিরতি", type: "Rest", color: "bg-orange-50", icon: "🕌" },
+            { start: "20:30", end: "23:00", task: "পড়াশোনা (সেশন ৩): রিভিশন", type: "Study", color: "bg-blue-50", icon: "✍️" },
+            { start: "23:00", end: "23:30", task: "রাতের খাবার ও ঘুমের প্রস্তুতি", type: "Rest", color: "bg-gray-100", icon: "🍽️" },
+            { start: "23:30", end: "06:30", task: "গভীর ঘুম", type: "Rest", color: "bg-slate-100", icon: "😴" }
+        ];
+
+        function initTimeline() {
+            const container = document.getElementById('timeline-container');
+            const now = new Date();
+            const currentTime = now.getHours() * 60 + now.getMinutes();
+
+            container.innerHTML = scheduleData.map((item, index) => {
+                const [hStart, mStart] = item.start.split(':').map(Number);
+                const [hEnd, mEnd] = item.end.split(':').map(Number);
+                
+                let startMinutes = hStart * 60 + mStart;
+                let endMinutes = hEnd * 60 + mEnd;
+                
+                // Adjust for sleep crossing midnight
+                if (endMinutes < startMinutes) endMinutes += 1440;
+
+                const isActive = currentTime >= startMinutes && currentTime < endMinutes;
+                if(isActive) updateCurrentTask(item.task);
+
+                return `
+                    <div class="flex items-center gap-4 p-4 rounded-xl transition-all duration-300 ${item.color} ${isActive ? 'current-task shadow-md scale-[1.02]' : 'opacity-80'}">
+                        <div class="w-20 text-xs font-bold text-gray-500 uppercase">${item.start} - ${item.end}</div>
+                        <div class="text-xl">${item.icon}</div>
+                        <div class="flex-1">
+                            <h4 class="font-bold text-gray-800 text-sm md:text-base">${item.task}</h4>
+                            <span class="text-[10px] bg-white px-2 py-0.5 rounded-full border border-gray-200">${item.type}</span>
+                        </div>
+                        ${isActive ? '<span class="text-amber-600 text-xs font-bold animate-pulse">চলমান...</span>' : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateCurrentTask(task) {
+            document.getElementById('current-task-name').innerText = task;
+            const now = new Date();
+            document.getElementById('current-time-display').innerText = now.toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' });
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active-tab'));
+            
+            document.getElementById(`content-${tab}`).classList.remove('hidden');
+            document.getElementById(`tab-${tab}`).classList.add('active-tab');
+        }
+
+        function initChart() {
+            const ctx = document.getElementById('timeChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['পড়াশোনা (Study)', 'ইউটিউব (Work)', 'স্কিল (Skills)', 'বিশ্রাম ও ঘুম (Rest)'],
+                    datasets: [{
+                        data: [7, 2, 3, 12],
+                        backgroundColor: ['#3b82f6', '#ef4444', '#f59e0b', '#94a3b8'],
+                        borderWidth: 0,
+                        hoverOffset: 10
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                boxWidth: 12,
+                                font: { family: 'Hind Siliguri', size: 11 }
+                            }
+                        }
+                    },
+                    cutout: '70%'
+                }
+            });
+        }
+
+        // Initialize Everything
+        initTimeline();
+        initChart();
+        setInterval(initTimeline, 60000); // Refresh every minute to update current task
+    </script>
+</body>
+</html>

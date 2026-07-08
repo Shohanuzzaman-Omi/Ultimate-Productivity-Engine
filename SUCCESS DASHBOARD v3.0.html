@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>সাকসেস ড্যাশবোর্ড ৩.০ - আলটিমেট প্রোডাক্টিভিটি হাব</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Hind Siliguri', sans-serif;
+            background-color: #fcfaf7; /* Warm Neutral Background */
+            color: #2c3e50;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid #e5e7eb;
+            border-radius: 1.25rem;
+            transition: all 0.3s ease;
+        }
+        .glass-card:hover {
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 100%;
+            height: 250px;
+        }
+        .active-tab {
+            background-color: #1e293b;
+            color: white;
+            box-shadow: 0 4px 12px rgba(30, 41, 59, 0.2);
+        }
+        .task-done {
+            text-decoration: line-through;
+            opacity: 0.4;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 5px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+        .status-badge {
+            font-size: 0.65rem;
+            padding: 2px 8px;
+            border-radius: 99px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-12">
+
+<!-- Chosen Palette: Ivory & Slate (Warm, Minimalist, Mature) -->
+<!-- Application Structure Plan: 
+     ১. একটি কমপ্রিহেন্সিভ ড্যাশবোর্ড তৈরি করা হয়েছে যা একইসাথে এনালিটিক্স এবং অ্যাকশন আইটেম দেখায়।
+     ২. ন্যাভিগেশন সিস্টেমের মাধ্যমে Overview, Full Routine, Academic Plan, এবং Growth Hub-এ যাতায়াত করা যাবে।
+     ৩. নতুন ফিচার হিসেবে "Subject Mastery Tracker" এবং "Next Up" টাইমলাইন যোগ করা হয়েছে।
+     ৪. সকল ডাটা ১২ ঘণ্টা (AM/PM) ফরম্যাটে ডাইনামিকভাবে হ্যান্ডেল করা হয়েছে।
+-->
+<!-- Visualization & Content Choices: 
+     - Doughnut Chart: সময়ের ভারসাম্য দেখানোর জন্য।
+     - Multi-Progress Bars: এইচএসসি সাবজেক্ট প্রগ্রেস ট্র্যাক করার জন্য।
+     - Dynamic Task List: বর্তমান সময়ের ওপর ভিত্তি করে পরবর্তী কাজগুলো দেখানোর জন্য।
+     CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. 
+-->
+
+    <!-- Header & Navigation -->
+    <header class="sticky top-0 z-50 bg-white/70 backdrop-blur-md border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 bg-slate-800 rounded-2xl flex items-center justify-center text-white font-bold text-2xl shadow-lg">S3</div>
+                <div>
+                    <h1 class="text-xl font-black text-slate-800 tracking-tight">SUCCESS <span class="text-amber-600">3.0</span></h1>
+                    <p class="text-[10px] text-slate-400 font-bold uppercase tracking-widest">Ultimate Productivity Engine</p>
+                </div>
+            </div>
+            
+            <nav class="flex flex-wrap justify-center gap-2 bg-slate-100/50 p-1.5 rounded-2xl border border-slate-200">
+                <button onclick="switchTab('overview')" id="tab-overview" class="tab-btn px-5 py-2 rounded-xl text-sm font-bold transition-all active-tab">ওভারভিউ</button>
+                <button onclick="switchTab('routine')" id="tab-routine" class="tab-btn px-5 py-2 rounded-xl text-sm font-bold transition-all">রুটিন ও প্ল্যান</button>
+                <button onclick="switchTab('growth')" id="tab-growth" class="tab-btn px-5 py-2 rounded-xl text-sm font-bold transition-all">ক্যারিয়ার ও গ্রোথ</button>
+                <button onclick="switchTab('settings')" id="tab-settings" class="tab-btn px-5 py-2 rounded-xl text-sm font-bold transition-all">প্রগ্রেস ট্র্যাকার</button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-6 mt-8">
+        
+        <!-- Tab: Overview -->
+        <div id="content-overview" class="tab-content space-y-8 animate-in fade-in duration-500">
+            <!-- Top Stats Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="glass-card p-6 bg-slate-900 text-white">
+                    <p class="text-slate-400 text-xs font-bold uppercase mb-2">HSC Countdown</p>
+                    <div class="flex items-baseline gap-2">
+                        <span id="countdown-days" class="text-4xl font-black">--</span>
+                        <span class="text-amber-500 font-bold">দিন বাকি</span>
+                    </div>
+                </div>
+                <div class="glass-card p-6">
+                    <p class="text-slate-400 text-xs font-bold uppercase mb-2">Daily Progress</p>
+                    <div class="flex items-center justify-between mb-2">
+                        <span id="day-progress-text" class="text-lg font-bold">০%</span>
+                        <span class="text-[10px] text-slate-400">সময় অতিবাহিত</span>
+                    </div>
+                    <div class="h-2 bg-slate-100 rounded-full overflow-hidden">
+                        <div id="day-progress-bar" class="h-full bg-amber-500 transition-all duration-1000" style="width: 0%"></div>
+                    </div>
+                </div>
+                <div class="glass-card p-6">
+                    <p class="text-slate-400 text-xs font-bold uppercase mb-2">Focus Mode</p>
+                    <div class="flex items-center justify-between">
+                        <div id="pomodoro-timer" class="text-3xl font-mono font-bold text-slate-800">25:00</div>
+                        <button onclick="togglePomodoro()" id="pomo-btn" class="bg-slate-800 text-white p-2 rounded-lg text-xs font-bold hover:bg-slate-700 transition-colors">START</button>
+                    </div>
+                </div>
+                <div class="glass-card p-6 border-l-4 border-amber-500">
+                    <p class="text-slate-400 text-xs font-bold uppercase mb-2">Current Activity</p>
+                    <h3 id="live-task-name" class="text-lg font-bold truncate">লোড হচ্ছে...</h3>
+                    <p id="live-task-time" class="text-xs text-amber-600 font-bold"></p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Main Focus: Tasks -->
+                <div class="lg:col-span-2 space-y-6">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-xl font-bold flex items-center gap-2">
+                            <span class="w-2 h-6 bg-amber-500 rounded-full"></span>
+                            আজকের টাস্ক লিস্ট
+                        </h2>
+                        <span class="text-xs font-bold text-slate-400 uppercase" id="current-date-display">--</span>
+                    </div>
+                    <div id="checklist-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- JS Dynamic Content -->
+                    </div>
+                </div>
+
+                <!-- Side Analytics -->
+                <div class="space-y-6">
+                    <div class="glass-card p-6">
+                        <h3 class="text-sm font-bold text-slate-800 mb-6 uppercase tracking-wider">টাইম ডিস্ট্রিবিউশন</h3>
+                        <div class="chart-container">
+                            <canvas id="balanceChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="glass-card p-6 space-y-4">
+                        <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wider">পরবর্তী কাজগুলো (Up Next)</h3>
+                        <div id="next-tasks-container" class="space-y-4">
+                            <!-- JS Dynamic Content -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: Full Routine & Plans -->
+        <div id="content-routine" class="tab-content hidden space-y-8 animate-in fade-in duration-500">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div class="lg:col-span-2 glass-card overflow-hidden">
+                    <div class="p-6 border-b bg-slate-50 flex justify-between items-center">
+                        <h3 class="font-bold">মাস্টার টাইম-টেবিল</h3>
+                        <span class="text-[10px] bg-slate-200 px-2 py-1 rounded font-bold uppercase">১২ ঘণ্টা ফরম্যাট</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left">
+                            <thead>
+                                <tr class="text-[10px] font-bold text-slate-400 uppercase bg-slate-50/50">
+                                    <th class="px-6 py-3">সময়</th>
+                                    <th class="px-6 py-3">কার্যক্রম</th>
+                                    <th class="px-6 py-3">ক্যাটেগরি</th>
+                                    <th class="px-6 py-3">মানসিকতা</th>
+                                </tr>
+                            </thead>
+                            <tbody id="full-routine-table" class="divide-y divide-slate-100">
+                                <!-- JS Dynamic Content -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="space-y-6">
+                    <h3 class="font-bold flex items-center gap-2">📚 সাপ্তাহিক একাডেমিক প্ল্যান</h3>
+                    <div id="academic-cards" class="space-y-4">
+                        <!-- JS Dynamic Content -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: Growth Hub (YouTube & Skills) -->
+        <div id="content-growth" class="tab-content hidden space-y-8 animate-in fade-in duration-500">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- YouTube Section -->
+                <div class="lg:col-span-2 space-y-6">
+                    <div class="glass-card p-8 bg-white border-t-8 border-red-500">
+                        <div class="flex justify-between items-center mb-6">
+                            <h3 class="text-xl font-bold flex items-center gap-2">
+                                <span class="w-8 h-8 bg-red-100 text-red-600 rounded-lg flex items-center justify-center text-xs">YT</span>
+                                ইউটিউব ভিডিও আইডিয়া ব্যাংক
+                            </h3>
+                        </div>
+                        <div class="flex gap-2 mb-6">
+                            <input type="text" id="video-input" placeholder="নতুন কোনো আইডিয়া মাথায় এসেছে?" class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-red-500 transition-all">
+                            <button onclick="addVideoIdea()" class="bg-red-500 text-white px-6 py-3 rounded-xl font-bold text-sm hover:bg-red-600 transition-all">ADD</button>
+                        </div>
+                        <ul id="video-ideas-list" class="space-y-3 max-h-[400px] overflow-y-auto custom-scrollbar pr-2">
+                            <!-- JS Dynamic Content -->
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Skill & Notes -->
+                <div class="space-y-6">
+                    <div class="glass-card p-6 bg-amber-50 border-amber-200">
+                        <h3 class="font-bold mb-4 flex items-center gap-2 text-amber-800">
+                            🚗 স্কিল চেক: ড্রাইভিং
+                        </h3>
+                        <p class="text-xs text-amber-700 leading-relaxed mb-4">বিকেল ৪টা থেকে ৫টা পর্যন্ত কার ড্রাইভিং ক্লাস। আজ কী কী নতুন শিখলেন বা কোথায় উন্নতি দরকার তা নিচে লিখে রাখুন।</p>
+                        <textarea id="driving-notes" class="w-full h-24 bg-white/50 border border-amber-200 rounded-lg p-3 text-sm focus:outline-none placeholder:text-amber-300" placeholder="আজকের প্রোগ্রেস নোট..."></textarea>
+                    </div>
+
+                    <div class="glass-card p-6 bg-indigo-50 border-indigo-200">
+                        <h3 class="font-bold mb-4 flex items-center gap-2 text-indigo-800">
+                            🇯🇵 ভাষা শিক্ষা: জাপানিজ
+                        </h3>
+                        <p class="text-xs text-indigo-700 leading-relaxed mb-4">রাত ৮টা থেকে ১০টা পর্যন্ত জাপানিজ ক্লাস। নতুন কোনো ভোকাবুলারি বা কাঞ্জি শিখলে এখানে নোট করুন।</p>
+                        <input type="text" id="lang-input" class="w-full bg-white/50 border border-indigo-200 rounded-lg p-3 text-sm focus:outline-none" placeholder="নতুন শব্দ: অর্থ">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: Progress Tracker -->
+        <div id="content-settings" class="tab-content hidden animate-in fade-in duration-500">
+            <div class="glass-card p-8">
+                <div class="mb-8">
+                    <h2 class="text-2xl font-bold">এইচএসসি সাবজেক্ট মাস্টারি ট্র্যাকার</h2>
+                    <p class="text-slate-500 text-sm">আপনার ১৩টি পত্রের সিলেবাস কতটুকু সম্পন্ন হয়েছে তা এখানে আপডেট করুন।</p>
+                </div>
+                <div id="subject-mastery-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <!-- JS Dynamic Content -->
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        // Core Data Structure
+        const tasks = [
+            { id: 1, start: "06:30", end: "07:30", name: "ঘুম থেকে ওঠা ও ফ্রেশ হওয়া", category: "Rest", mood: "🌅 পজিটিভ শুরু" },
+            { id: 2, start: "07:30", end: "10:30", name: "পড়াশোনা: ইংরেজি/আইসিটি", category: "Study", mood: "🧠 ডিপ ফোকাস" },
+            { id: 3, start: "10:30", end: "11:00", name: "চা ও হালকা বিরতি", category: "Rest", mood: "☕ রিচার্জ" },
+            { id: 4, start: "11:00", end: "12:30", name: "পড়াশোনা: সমাজকর্ম/সিভিক্স", category: "Study", mood: "📚 অ্যাক্টিভ লার্নিং" },
+            { id: 5, start: "12:30", end: "13:30", name: "গোসল, নামাজ ও লাঞ্চ", category: "Rest", mood: "🧼 ফ্রেশআপ" },
+            { id: 6, start: "13:30", end: "15:30", name: "ইউটিউব স্ক্রিপ্ট ও এডিটিং", category: "Work", mood: "🎥 ক্রিয়েটিভ" },
+            { id: 7, start: "15:30", end: "16:00", name: "ড্রাইভিং প্রস্তুতি", category: "Skill", mood: "🚗 ট্রানজিশন" },
+            { id: 8, start: "16:00", end: "17:00", name: "কার ড্রাইভিং প্র্যাকটিস", category: "Skill", mood: "🚙 প্র্যাক্টিসিং" },
+            { id: 9, start: "17:00", end: "18:00", name: "বিশ্রাম ও বিকেলের নাশতা", category: "Rest", mood: "🍹 রিল্যাক্স" },
+            { id: 10, start: "18:00", end: "20:00", name: "জাপানিজ ল্যাঙ্গুয়েজ ক্লাস", category: "Skill", mood: "🇯🇵 ল্যাঙ্গুয়েজ" },
+            { id: 11, start: "20:00", end: "20:30", name: "নামাজ ও বিরতি", category: "Rest", mood: "🕌 পজিটিভ" },
+            { id: 12, start: "20:30", end: "23:00", name: "পড়াশোনা: ইতিহাস/ইসলাম শিক্ষা", category: "Study", mood: "✍️ রিভিশন" },
+            { id: 13, start: "23:00", end: "06:30", name: "গভীর ঘুম", category: "Rest", mood: "😴 রিকভারি" }
+        ];
+
+        const academicPlan = [
+            { day: "শনি, সোম, বুধ", s1: "ইংরেজি ১/২", s2: "পৌরনীতি ১/২", s3: "ইসলামের ইতিহাস ১/২" },
+            { day: "রবি, মঙ্গল, বৃহস্পতি", s1: "আইসিটি", s2: "সমাজকর্ম ১/২", s3: "বাংলা ১/২" },
+            { day: "শুক্রবার", s1: "সার সপ্তাহের রিভিশন", s2: "টেস্ট পেপার সলভ", s3: "ইউটিউব বড় শুটিং" }
+        ];
+
+        const subjects = [
+            "বাংলা ১ম", "বাংলা ২য়", "ইংরেজি ১ম", "ইংরেজি ২য়", "আইসিটি", "ইসলাম শিক্ষা ১ম", "ইসলাম শিক্ষা ২য়", 
+            "সমাজকর্ম ১ম", "সমাজকর্ম ২য়", "সিভিক্স ১ম", "সিভিক্স ২য়", "ইসলামের ইতিহাস ১ম", "ইসলামের ইতিহাস ২য়"
+        ];
+
+        // State Management
+        let doneTasks = JSON.parse(localStorage.getItem('doneTasks_v3')) || [];
+        let videoIdeas = JSON.parse(localStorage.getItem('videoIdeas_v3')) || ["এইচএসসি প্রস্তুতির ৫ টিপস", "ড্রাইভিং শেখার প্রথম দিন", "জাপানিজ ভোকাবুলারি চ্যালেঞ্জ"];
+        let subjectProgress = JSON.parse(localStorage.getItem('subjectProgress_v3')) || Array(subjects.length).fill(20);
+
+        // Helper: Time Formatting
+        function to12Hour(time24) {
+            if (time24 === "--") return "--";
+            let [h, m] = time24.split(':').map(Number);
+            let ampm = h >= 12 ? 'PM' : 'AM';
+            h = h % 12 || 12;
+            return `${h}:${m < 10 ? '0' + m : m} ${ampm}`;
+        }
+
+        function getMinutes(timeStr) {
+            const [h, m] = timeStr.split(':').map(Number);
+            return h * 60 + m;
+        }
+
+        // Initialization
+        function init() {
+            const now = new Date();
+            const currentMins = now.getHours() * 60 + now.getMinutes();
+            
+            // Countdown
+            const examDate = new Date('2025-06-30');
+            const diff = Math.ceil((examDate - now) / (1000 * 60 * 60 * 24));
+            document.getElementById('countdown-days').innerText = diff > 0 ? diff : "0";
+            document.getElementById('current-date-display').innerText = now.toLocaleDateString('bn-BD', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+
+            // Daily Progress
+            const dayStart = 6.5 * 60;
+            const dayEnd = 23 * 60;
+            let dayProg = Math.max(0, Math.min(100, ((currentMins - dayStart) / (dayEnd - dayStart)) * 100));
+            document.getElementById('day-progress-bar').style.width = dayProg + '%';
+            document.getElementById('day-progress-text').innerText = Math.round(dayProg) + '%';
+
+            // Live Activity Logic
+            let activeTask = tasks.find(t => {
+                let start = getMinutes(t.start);
+                let end = getMinutes(t.end);
+                if (end < start) end += 24 * 60;
+                return currentMins >= start && currentMins < end;
+            }) || { name: "বিশ্রামের সময়", start: "--", end: "--" };
+            
+            document.getElementById('live-task-name').innerText = activeTask.name;
+            document.getElementById('live-task-time').innerText = activeTask.start !== "--" ? `${to12Hour(activeTask.start)} - ${to12Hour(activeTask.end)}` : "ফ্রি সময়";
+
+            // Next Tasks Logic
+            const nextTasks = tasks.filter(t => getMinutes(t.start) > currentMins).slice(0, 3);
+            renderNextTasks(nextTasks);
+
+            renderChecklist();
+            renderTable();
+            renderAcademicPlan();
+            renderVideoIdeas();
+            renderMastery();
+        }
+
+        function renderChecklist() {
+            const container = document.getElementById('checklist-container');
+            container.innerHTML = tasks.map(t => `
+                <div class="glass-card p-4 flex items-center gap-4 transition-all hover:bg-slate-50 cursor-pointer" onclick="toggleTask(${t.id})">
+                    <div class="w-6 h-6 rounded-full border-2 border-amber-500 flex items-center justify-center ${doneTasks.includes(t.id) ? 'bg-amber-500' : ''}">
+                        ${doneTasks.includes(t.id) ? '<span class="text-white text-[10px]">✓</span>' : ''}
+                    </div>
+                    <div class="flex-1 ${doneTasks.includes(t.id) ? 'task-done' : ''}">
+                        <p class="text-[10px] font-bold text-slate-400 uppercase">${to12Hour(t.start)}</p>
+                        <p class="font-bold text-sm text-slate-700">${t.name}</p>
+                    </div>
+                    <span class="status-badge ${t.category === 'Study' ? 'bg-blue-100 text-blue-600' : t.category === 'Work' ? 'bg-red-100 text-red-600' : 'bg-slate-100 text-slate-500'}">${t.category}</span>
+                </div>
+            `).join('');
+        }
+
+        function toggleTask(id) {
+            if (doneTasks.includes(id)) {
+                doneTasks = doneTasks.filter(i => i !== id);
+            } else {
+                doneTasks.push(id);
+            }
+            localStorage.setItem('doneTasks_v3', JSON.stringify(doneTasks));
+            renderChecklist();
+        }
+
+        function renderNextTasks(nextList) {
+            const container = document.getElementById('next-tasks-container');
+            if (nextList.length === 0) {
+                container.innerHTML = `<p class="text-xs text-slate-400 italic">আজকের মতো আর কোনো নির্দিষ্ট কাজ নেই।</p>`;
+                return;
+            }
+            container.innerHTML = nextList.map(t => `
+                <div class="flex gap-4 items-start relative pl-4 border-l-2 border-slate-100">
+                    <div class="w-2 h-2 rounded-full bg-amber-400 absolute -left-[5px] mt-1.5"></div>
+                    <div>
+                        <p class="text-xs font-bold">${to12Hour(t.start)}</p>
+                        <p class="text-sm text-slate-500">${t.name}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('full-routine-table');
+            tbody.innerHTML = tasks.map(t => `
+                <tr class="hover:bg-slate-50/50 transition-colors">
+                    <td class="px-6 py-4 text-xs font-medium text-slate-500">${to12Hour(t.start)} - ${to12Hour(t.end)}</td>
+                    <td class="px-6 py-4 text-sm font-bold text-slate-800">${t.name}</td>
+                    <td class="px-6 py-4">
+                        <span class="status-badge ${t.category === 'Study' ? 'bg-blue-50 text-blue-500' : t.category === 'Work' ? 'bg-red-50 text-red-500' : 'bg-slate-50 text-slate-400'}">${t.category}</span>
+                    </td>
+                    <td class="px-6 py-4 text-xs italic text-slate-400">${t.mood}</td>
+                </tr>
+            `).join('');
+        }
+
+        function renderAcademicPlan() {
+            const container = document.getElementById('academic-cards');
+            container.innerHTML = academicPlan.map(plan => `
+                <div class="glass-card p-5 border-l-4 border-indigo-400">
+                    <h4 class="text-xs font-black text-indigo-600 uppercase mb-3">${plan.day}</h4>
+                    <div class="space-y-2">
+                        <div class="flex items-center gap-2 text-sm"><span class="w-1.5 h-1.5 rounded-full bg-slate-300"></span> <strong>সকাল:</strong> ${plan.s1}</div>
+                        <div class="flex items-center gap-2 text-sm"><span class="w-1.5 h-1.5 rounded-full bg-slate-300"></span> <strong>দুপুর:</strong> ${plan.s2}</div>
+                        <div class="flex items-center gap-2 text-sm"><span class="w-1.5 h-1.5 rounded-full bg-slate-300"></span> <strong>রাত:</strong> ${plan.s3}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderVideoIdeas() {
+            const list = document.getElementById('video-ideas-list');
+            list.innerHTML = videoIdeas.map((idea, idx) => `
+                <li class="flex justify-between items-center bg-white border border-slate-100 p-4 rounded-xl group hover:border-red-200 transition-all">
+                    <span class="text-sm font-medium">${idea}</span>
+                    <button onclick="removeIdea(${idx})" class="text-slate-300 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-all font-bold">×</button>
+                </li>
+            `).join('');
+        }
+
+        function addVideoIdea() {
+            const input = document.getElementById('video-input');
+            if (input.value.trim()) {
+                videoIdeas.unshift(input.value.trim());
+                localStorage.setItem('videoIdeas_v3', JSON.stringify(videoIdeas));
+                input.value = '';
+                renderVideoIdeas();
+            }
+        }
+
+        function removeIdea(idx) {
+            videoIdeas.splice(idx, 1);
+            localStorage.setItem('videoIdeas_v3', JSON.stringify(videoIdeas));
+            renderVideoIdeas();
+        }
+
+        function renderMastery() {
+            const container = document.getElementById('subject-mastery-grid');
+            container.innerHTML = subjects.map((sub, idx) => `
+                <div class="space-y-3">
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm font-bold text-slate-700">${sub}</span>
+                        <span class="text-xs font-bold text-amber-600">${subjectProgress[idx]}%</span>
+                    </div>
+                    <input type="range" min="0" max="100" value="${subjectProgress[idx]}" 
+                        onchange="updateMastery(${idx}, this.value)" 
+                        class="w-full h-1.5 bg-slate-100 rounded-lg appearance-none cursor-pointer accent-amber-500">
+                </div>
+            `).join('');
+        }
+
+        function updateMastery(idx, val) {
+            subjectProgress[idx] = parseInt(val);
+            localStorage.setItem('subjectProgress_v3', JSON.stringify(subjectProgress));
+            renderMastery();
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active-tab'));
+            document.getElementById('content-' + tabId).classList.remove('hidden');
+            document.getElementById('tab-' + tabId).classList.add('active-tab');
+        }
+
+        // Pomodoro Logic
+        let pomoActive = false, pomoSecs = 1500, pomoInt;
+        function togglePomodoro() {
+            const btn = document.getElementById('pomo-btn');
+            if (!pomoActive) {
+                pomoActive = true; btn.innerText = "PAUSE";
+                pomoInt = setInterval(() => {
+                    pomoSecs--;
+                    const m = Math.floor(pomoSecs/60), s = pomoSecs%60;
+                    document.getElementById('pomodoro-timer').innerText = `${m}:${s < 10 ? '0'+s : s}`;
+                    if (pomoSecs <= 0) { clearInterval(pomoInt); alert("Time's up! Take a break."); resetPomo(); }
+                }, 1000);
+            } else { resetPomo(); }
+        }
+        function resetPomo() { 
+            clearInterval(pomoInt); pomoActive = false; pomoSecs = 1500; 
+            document.getElementById('pomodoro-timer').innerText = "25:00"; 
+            document.getElementById('pomo-btn').innerText = "START"; 
+        }
+
+        // Chart Initialization
+        function initChart() {
+            const ctx = document.getElementById('balanceChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['পড়াশোনা', 'ইউটিউব', 'ড্রাইভিং/ভাষা', 'বিশ্রাম/ঘুম'],
+                    datasets: [{
+                        data: [7, 2, 3, 12],
+                        backgroundColor: ['#3b82f6', '#ef4444', '#f59e0b', '#e2e8f0'],
+                        borderWidth: 0,
+                        hoverOffset: 20
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { boxWidth: 12, padding: 20, font: { size: 11, family: 'Hind Siliguri', weight: 'bold' } } }
+                    },
+                    cutout: '80%'
+                }
+            });
+        }
+
+        window.onload = () => {
+            init();
+            initChart();
+            setInterval(init, 60000); // Update every minute
+        };
+    </script>
+</body>
+</html>
